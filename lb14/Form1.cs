@@ -1,49 +1,57 @@
-namespace lb14
+﻿namespace lb14
 {
     public partial class Form1 : Form
     {
+        private readonly TaxSystem taxSystem = new TaxSystem();
+
         public Form1()
         {
             InitializeComponent();
         }
-        private TaxSystem taxSystem = new TaxSystem();
 
-        private void Form1_Load(object sender, EventArgs e)
+        private void AddTaxPayer(ITaxPayer payer, string name)
         {
-
+            taxSystem.AddTaxPayer(payer);
+            listBoxTaxPayers.Items.Add(name);
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            Individual ind = new Individual("John Doe", 4000);
-            taxSystem.AddTaxPayer(ind);
-            listBoxTaxPayers.Items.Add(ind.Name);
-        }
+        private void button1_Click(object sender, EventArgs e) =>
+            AddTaxPayer(new Individual("John Doe", 4000), "John Doe");
 
-        private void button2_Click(object sender, EventArgs e)
-        {
-            Entrepreneur ent = new Entrepreneur("Jane Smith", 10000, 2000);
-            taxSystem.AddTaxPayer(ent);
-            listBoxTaxPayers.Items.Add(ent.Name);
-        }
+        private void button2_Click(object sender, EventArgs e) =>
+            AddTaxPayer(new Entrepreneur("Jane Smith", 10000, 2000), "Jane Smith");
 
-        private void button3_Click(object sender, EventArgs e)
+        private void button3_Click(object sender, EventArgs e) =>
+            AddTaxPayer(new Company("TechCorp", 50000, 60), "TechCorp");
+
+        /// <summary>
+        /// Проганяє відвідувача по всіх платниках і показує результати одним
+        /// вікном (раніше — окремим вікном на кожного платника).
+        /// </summary>
+        private void ShowVisitorResults(string title, List<string> results, IVisitor visitor)
         {
-            Company comp = new Company("TechCorp", 50000, 60);
-            taxSystem.AddTaxPayer(comp);
-            listBoxTaxPayers.Items.Add(comp.CompanyName);
+            if (taxSystem.TaxPayers.Count == 0)
+            {
+                MessageBox.Show(this, "Спочатку додайте платників податків.", title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            taxSystem.ProcessVisitor(visitor);
+            MessageBox.Show(this, string.Join(Environment.NewLine, results), title,
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void button4_Click(object sender, EventArgs e)
         {
-            TaxCalculatorVisitor calculator = new TaxCalculatorVisitor();
-            taxSystem.ProcessVisitor(calculator);
+            var calculator = new TaxCalculatorVisitor();
+            ShowVisitorResults("Податки", calculator.Results, calculator);
         }
 
         private void button5_Click(object sender, EventArgs e)
         {
-            TaxBenefitVisitor benefits = new TaxBenefitVisitor();
-            taxSystem.ProcessVisitor(benefits);
+            var benefits = new TaxBenefitVisitor();
+            ShowVisitorResults("Пільги", benefits.Results, benefits);
         }
     }
 }
