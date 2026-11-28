@@ -7,6 +7,7 @@
         public Form1()
         {
             InitializeComponent();
+            UiTheme.Theme.Apply(this);
         }
 
         private void AddTaxPayer(ITaxPayer payer, string name)

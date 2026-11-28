@@ -107,7 +107,7 @@
             Controls.Add(button1);
             Controls.Add(listBoxTaxPayers);
             Name = "Form1";
-            Text = "Form1";
+            Text = "Податкова система";
             ResumeLayout(false);
         }
 
